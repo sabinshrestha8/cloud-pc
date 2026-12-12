@@ -1,9 +1,68 @@
+
 {
-  "name": "Cloud PC",
-  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "name": "Laravel React Cloud Workstation",
+
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "workspace",
+  "workspaceFolder": "/workspaces/project",
+
   "features": {
-    "ghcr.io/devcontainers/features/desktop-lite:1": {}
+    "ghcr.io/devcontainers/features/php:1": {
+      "version": "8.3",
+      "installComposer": true
+    },
+    "ghcr.io/devcontainers/features/node:2": {
+      "version": "22",
+      "pnpmVersion": "latest"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
   },
-  "forwardPorts": [6080],
-  "hostRequirements": { "cpus": 4 }
+
+  "forwardPorts": [
+    8000,
+    5173
+  ],
+
+  "portsAttributes": {
+    "8000": {
+      "label": "Laravel",
+      "onAutoForward": "notify"
+    },
+    "5173": {
+      "label": "React / Vite",
+      "onAutoForward": "notify"
+    }
+  },
+
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y php-mysql php-pgsql php-redis php-gd php-intl php-bcmath php-xml php-mbstring php-curl php-zip php-xdebug",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "bmewburn.vscode-intelephense-client",
+        "xdebug.php-debug",
+        "onecentlin.laravel-extension-pack",
+        "amiralizadeh9480.laravel-extra-intellisense",
+        "bradlc.vscode-tailwindcss",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "formulahendry.auto-rename-tag",
+        "christian-kohler.path-intellisense",
+        "eamodio.gitlens",
+        "github.copilot",
+        "github.copilot-chat"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "editor.tabSize": 2,
+        "files.autoSave": "afterDelay",
+        "files.autoSaveDelay": 1000,
+        "editor.codeActionsOnSave": {
+          "source.fixAll.eslint": "explicit"
+        }
+      }
+    }
+  },
+
+  "remoteUser": "vscode"
 }
