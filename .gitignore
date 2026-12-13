@@ -1,9 +1,32 @@
+# Application repositories are independent Git repositories
+projects/*
+!projects/.gitkeep
+
+# Environment files
 .env
 .env.*
 !.env.example
 
+# Dependencies
 vendor/
 node_modules/
 
+# Build output
+dist/
+build/
+.next/
+.nuxt/
+
+# Python
+__pycache__/
+.venv/
+venv/
+*.pyc
+
+# IDE
+.idea/
+*.swp
+
+# OS
 .DS_Store
-*.log
+Thumbs.db
