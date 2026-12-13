@@ -68,8 +68,21 @@ RUN update-alternatives --set php /usr/bin/php8.3 \
     && update-alternatives --set phpize /usr/bin/phpize8.3 \
     && update-alternatives --set php-config /usr/bin/php-config8.3
 
-ENV PATH="/home/vscode/.local/bin:${PATH}"
-
+# Install FNM and Node.js versions as vscode
 USER vscode
+
+ENV FNM_DIR="/home/vscode/.local/share/fnm"
+ENV PATH="/home/vscode/.local/bin:/home/vscode/.local/share/fnm:${PATH}"
+
+RUN curl -fsSL https://fnm.vercel.app/install | bash -s -- --skip-shell \
+    && eval "$(fnm env --shell bash)" \
+    && fnm install 20 \
+    && fnm install 22 \
+    && fnm install 24 \
+    && fnm default 22 \
+    && corepack enable
+
+# Configure FNM for Bash shells
+RUN echo 'eval "$(fnm env --use-on-cd --shell bash)"' >> /home/vscode/.bashrc
 
 WORKDIR /workspaces
