@@ -66,7 +66,9 @@ RUN curl -fsSL https://fnm.vercel.app/install | bash -s -- --skip-shell \
     && fnm install 22 \
     && fnm install 24 \
     && fnm default 22 \
-    && corepack enable
+    && corepack enable \
+    && corepack prepare pnpm@latest --activate \
+    && corepack prepare yarn@stable --activate
 
 # Configure FNM for Bash shells
 RUN echo 'eval "$(fnm env --use-on-cd --shell bash)"' >> /home/vscode/.bashrc
