@@ -1,0 +1,183 @@
+#!/usr/bin/env bash
+
+set -Eeuo pipefail
+
+ROOT="/workspaces/cloud-pc"
+PROJECTS="$ROOT/projects"
+
+green() { printf '\033[32m%s\033[0m\n' "$*"; }
+yellow() { printf '\033[33m%s\033[0m\n' "$*"; }
+red() { printf '\033[31m%s\033[0m\n' "$*"; }
+
+header() {
+    echo
+    echo "======================================"
+    echo "       CLOUD PC DEVELOPER TOOLKIT"
+    echo "======================================"
+    echo
+}
+
+require_command() {
+    command -v "$1" >/dev/null 2>&1 || {
+        red "Missing command: $1"
+        exit 1
+    }
+}
+
+status() {
+    header
+
+    echo "SYSTEM"
+    echo "--------------------------------------"
+    echo "User: $(whoami)"
+    echo "OS: $(. /etc/os-release && echo "$PRETTY_NAME")"
+    echo "Workspace: $ROOT"
+
+    echo
+    echo "DEVELOPMENT TOOLS"
+    echo "--------------------------------------"
+
+    for cmd in php composer node npm pnpm python3 go git gh docker; do
+        if command -v "$cmd" >/dev/null 2>&1; then
+            green "$cmd: installed"
+        else
+            red "$cmd: missing"
+        fi
+    done
+
+    echo
+    echo "DATABASE CONNECTIONS"
+    echo "--------------------------------------"
+
+    for entry in "mysql:3306" "postgres:5432" "redis:6379"; do
+        host="${entry%:*}"
+        port="${entry#*:}"
+
+        if timeout 3 bash -c ":</dev/tcp/$host/$port" 2>/dev/null; then
+            green "$host: connected"
+        else
+            red "$host: unavailable"
+        fi
+    done
+}
+
+versions() {
+    header
+
+    php -v | head -n 1
+    composer --version
+    node -v
+    npm -v
+    pnpm -v
+    python3 --version
+    go version
+    git --version
+    gh --version | head -n 1
+    docker --version
+    docker compose version
+}
+
+projects() {
+    header
+
+    mkdir -p "$PROJECTS"
+
+    echo "PROJECTS"
+    echo "--------------------------------------"
+
+    local found=false
+
+    for dir in "$PROJECTS"/*/; do
+        [[ -d "$dir" ]] || continue
+
+        found=true
+        name="$(basename "$dir")"
+
+        if [[ -d "$dir/.git" ]]; then
+            branch="$(git -C "$dir" branch --show-current 2>/dev/null || echo unknown)"
+            printf '%-30s Git branch: %s\n' "$name" "$branch"
+        else
+            printf '%s\n' "$name (not a Git repository)"
+        fi
+    done
+
+    if [[ "$found" == false ]]; then
+        yellow "No projects found."
+    fi
+}
+
+databases() {
+    header
+
+    echo "MYSQL"
+    mysql -h mysql -u developer -pdevpassword \
+        -e "SELECT VERSION();" 2>/dev/null || red "MySQL unavailable"
+
+    echo
+    echo "POSTGRESQL"
+    PGPASSWORD=devpassword psql \
+        -h postgres -U developer -d development \
+        -w -c "SELECT version();" 2>/dev/null || red "PostgreSQL unavailable"
+
+    echo
+    echo "REDIS"
+    redis-cli -h redis ping 2>/dev/null || red "Redis unavailable"
+}
+
+docker_status() {
+    header
+
+    docker version
+    echo
+    docker compose version
+
+    echo
+    echo "RUNNING CONTAINERS"
+    docker ps
+}
+
+new_project() {
+    local type="${1:-}"
+    local name="${2:-}"
+
+    if [[ -z "$type" || -z "$name" ]]; then
+        echo "Usage: cloudpc new <laravel|react> <project-name>"
+        exit 1
+    fi
+
+    case "$type" in
+        laravel)
+            "$ROOT/scripts/new-laravel.sh" "$name"
+            ;;
+        react)
+            "$ROOT/scripts/new-react.sh" "$name"
+            ;;
+        *)
+            red "Unsupported project type: $type"
+            exit 1
+            ;;
+    esac
+}
+
+case "${1:-help}" in
+    status) status ;;
+    versions) versions ;;
+    projects) projects ;;
+    databases) databases ;;
+    docker) docker_status ;;
+    new) new_project "${2:-}" "${3:-}" ;;
+    help|--help|-h)
+        header
+        echo "cloudpc status"
+        echo "cloudpc versions"
+        echo "cloudpc projects"
+        echo "cloudpc databases"
+        echo "cloudpc docker"
+        echo "cloudpc new laravel <name>"
+        echo "cloudpc new react <name>"
+        ;;
+    *)
+        red "Unknown command: $1"
+        exit 1
+        ;;
+esac
