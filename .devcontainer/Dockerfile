@@ -21,45 +21,31 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     php8.2-mbstring php8.2-mysql php8.2-pgsql \
     php8.2-redis php8.2-sqlite3 php8.2-xml \
     php8.2-zip php8.2-xdebug \
-    \
     php8.3-cli php8.3-common \
     php8.3-bcmath php8.3-curl php8.3-gd php8.3-intl \
     php8.3-mbstring php8.3-mysql php8.3-pgsql \
     php8.3-redis php8.3-sqlite3 php8.3-xml \
     php8.3-zip php8.3-xdebug \
-    \
     php8.4-cli php8.4-common \
     php8.4-bcmath php8.4-curl php8.4-gd php8.4-intl \
     php8.4-mbstring php8.4-mysql php8.4-pgsql \
     php8.4-redis php8.4-sqlite3 php8.4-xml \
     php8.4-zip php8.4-xdebug \
-    \
     php8.5-cli php8.5-common \
     php8.5-bcmath php8.5-curl php8.5-gd php8.5-intl \
     php8.5-mbstring php8.5-mysql php8.5-pgsql \
     php8.5-redis php8.5-sqlite3 php8.5-xml \
     php8.5-zip php8.5-xdebug \
-    \
-    # PHP development tools
     php8.2-dev php8.3-dev php8.4-dev php8.5-dev \
     composer \
-    \
-    # Python development
     python3 python3-dev python3-venv python3-pip \
-    \
-    # Database clients
     default-mysql-client postgresql-client redis-tools \
-    \
-    # General development tools
     build-essential autoconf pkg-config \
     unzip zip wget jq netcat-openbsd \
     git make \
-    \
-    # Libraries for native extensions
     libicu-dev libzip-dev libpng-dev \
     libjpeg-dev libfreetype-dev libpq-dev \
     default-libmysqlclient-dev \
-    \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
