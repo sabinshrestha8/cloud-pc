@@ -83,10 +83,30 @@ services:
     networks:
       - dev-network
 
+  cloudbeaver:
+    image: dbeaver/cloudbeaver:latest
+    restart: unless-stopped
+
+    ports:
+      - "8978:8978"
+
+    volumes:
+      - cloudbeaver-data:/opt/cloudbeaver/workspace
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+    networks:
+      - dev-network
+
 volumes:
   mysql-data:
   postgres-data:
   redis-data:
+  cloudbeaver-data:
 
 networks:
   dev-network:
