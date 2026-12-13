@@ -65,7 +65,7 @@
     }
   },
 
-  "postCreateCommand": "mkdir -p projects && touch projects/.gitkeep",
+  "postCreateCommand": "mkdir -p projects bin scripts && touch projects/.gitkeep && grep -qxF 'export PATH=\"/workspaces/cloud-pc/bin:$PATH\"' /home/vscode/.bashrc || echo 'export PATH=\"/workspaces/cloud-pc/bin:$PATH\"' >> /home/vscode/.bashrc",
 
   "customizations": {
     "vscode": {
