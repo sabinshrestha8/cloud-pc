@@ -102,6 +102,16 @@ services:
     networks:
       - dev-network
 
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+
+    ports:
+      - "8025:8025"
+
+    networks:
+      - dev-network
+
 volumes:
   mysql-data:
   postgres-data:
